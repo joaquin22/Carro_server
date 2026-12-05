@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot — HC-SR04</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+  .card { border: 1px solid #ddd; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  #dist { font-size: 3rem; margin: 0; }
+  .alerta { color: #b00; font-weight: bold; }
+  iframe.stream { width: 240px; height: 240px; border: 0; border-radius: 8px; background: #000; }
+</style>
+</head>
+<body>
+<h1>Robot — sensor HC-SR04</h1>
+
+<div class="card">
+  <p id="dist">— cm</p>
+  <p id="meta">sin datos</p>
+  <p id="aviso"></p>
+</div>
+
+<div class="card">
+  <h3>Video</h3>
+  <iframe class="stream" src="http://10.102.60.21:81/stream" title="Stream del robot" allow="autoplay"></iframe>
+</div>
+
+<script>
+async function refrescar() {
+  const d = await (await fetch('/api/distancia')).json();
+  if (d.distancia_cm == null) return;
+  document.getElementById('dist').textContent = d.distancia_cm + ' cm';
+  document.getElementById('meta').textContent =
+    `actualizado: ${d.timestamp ?? '—'} · límite: ${d.limite_cm} cm`;
+  const cerca = d.distancia_cm < d.limite_cm;
+  const av = document.getElementById('aviso');
+  av.textContent = cerca ? '⚠ OBSTÁCULO: avance bloqueado' : '';
+  av.className = cerca ? 'alerta' : '';
+}
+setInterval(refrescar, 1000);
+refrescar();
+</script>
+</body>
+</html>
