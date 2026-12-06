@@ -35,7 +35,7 @@ async function refrescar() {
     `actualizado: ${d.timestamp ?? '—'} · límite: ${d.limite_cm} cm`;
   const cerca = d.distancia_cm < d.limite_cm;
   const av = document.getElementById('aviso');
-  av.textContent = cerca ? '⚠ OBSTÁCULO: avance bloqueado' : '';
+  av.textContent = cerca ? '⚠ OBSTÁCULO cerca' : '';
   av.className = cerca ? 'alerta' : '';
 }
 setInterval(refrescar, 1000);
